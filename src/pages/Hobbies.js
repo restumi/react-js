@@ -1,10 +1,15 @@
 import React, { useState, useEffect } from 'react';
+import '../App.css';
 
 export default function Hobbies() {
   const [hobbies, setHobbies] = useState([]);
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(true);
+  const [globalLoading, setGlobalLoading] = useState(false);
+
+  // modal states
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState('create');
+  const [currentHobby, setCurrentHobby] = useState({ id: null, name: '', description: '' });
 
   useEffect(() => {
     const fetchHobbies = async () => {
@@ -21,69 +26,282 @@ export default function Hobbies() {
     fetchHobbies();
   }, []);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  // Simpan hobby baru
+  const handleStore = async () => {
     try {
+      setGlobalLoading(true);
       const res = await fetch('http://localhost:8000/api/hobbies', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, description }),
+        body: JSON.stringify({ name: currentHobby.name, description: currentHobby.description }),
       });
       const result = await res.json();
       if (result.status === 'success') {
+        setGlobalLoading(false);
         setHobbies([...hobbies, result.data]);
-        setName('');
-        setDescription('');
+        setIsModalOpen(false);
       }
     } catch (error) {
       console.error('Gagal tambah hobby:', error);
     }
   };
 
-  if (loading) return <p>Loading hobbies...</p>;
+  // Update hobby
+  const handleUpdate = async () => {
+    try {
+      setGlobalLoading(true);
+      const res = await fetch(`http://localhost:8000/api/hobbies/${currentHobby.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: currentHobby.name, description: currentHobby.description }),
+      });
+      const result = await res.json();
+      if (result.status === 'success') {
+        setGlobalLoading(false);
+        setHobbies(hobbies.map(hobby =>
+          hobby.id === currentHobby.id ? result.data : hobby
+        ));
+        setIsModalOpen(false);
+      }
+    } catch (error) {
+      console.error('Gagal update hobby:', error);
+    }
+  };
+
+  // Hapus hobby
+  const handleDelete = async (id) => {
+    if (!window.confirm('Yakin hapus hobby ini?')) return;
+
+    try {
+      setGlobalLoading(true);
+      const res = await fetch(`http://localhost:8000/api/hobbies/${id}`, {
+        method: 'DELETE',
+      });
+      const result = await res.json();
+      if (result.status === 'success') {
+        setGlobalLoading(false);
+        setHobbies(hobbies.filter(hobby => hobby.id !== id));
+      }
+    } catch (error) {
+      console.error('Gagal hapus hobby:', error);
+    }
+  };
+
+  const openCreateModal = () => {
+    setModalMode('create');
+    setCurrentHobby({ id: null, name: '', description: '' });
+    setIsModalOpen(true);
+  };
+
+  const openUpdateModal = (hobby) => {
+    setModalMode('update');
+    setCurrentHobby({ ...hobby });
+    setIsModalOpen(true);
+  };
+
+  if (loading || globalLoading) {
+    return <div id='loading' style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '100vw',
+        height: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 2000,
+      }}>
+        <div style={{
+          width: '60px',
+          height: '60px',
+          border: '6px solid #0F172A',
+          borderTop: '6px solid #007bff',
+          borderRadius: '50%',
+          animation: 'spin 1s linear infinite',
+        }} />
+      </div>;
+  }
 
   return (
-    <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
-      <h1>My Hobbies</h1>
+    <div style={{ padding: '20px', fontFamily: 'sans-serif', backgroundColor: '#0F172A', minHeight: '100vh', color: 'white' }}>
+      <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+      <h1>List Hobbies</h1>
       <button
-        onClick={() => window.history.back()}
-        style={{ marginBottom: '10px' }}
+        onClick={openCreateModal}
+        style={{
+          padding: '10px 16px',
+          backgroundColor: '#007bff',
+          color: 'white',
+          border: 'none',
+          borderRadius: '4px',
+          cursor: 'pointer',
+        }}
       >
-        ← Kembali
+        ➕ Tambah Hobby
       </button>
-
-      <form onSubmit={handleSubmit} style={{ marginBottom: '20px' }}>
-        <input
-          type="text"
-          placeholder="Nama hobby"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-          style={{ marginRight: '8px', padding: '4px' }}
-        />
-        <input
-          type="text"
-          placeholder="Deskripsi"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          style={{ marginRight: '8px', padding: '4px' }}
-        />
-        <button type="submit" style={{ padding: '4px 8px' }}>
-          Tambah
-        </button>
-      </form>
+      </div>
 
       {hobbies.length === 0 ? (
-        <p>Belum ada hobby.</p>
+        <p style={{ textAlign: 'center', color: '#666' }}>Belum ada hobby.</p>
       ) : (
-        <ul style={{ listStyle: 'none', padding: 0 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           {hobbies.map((hobby) => (
-            <li key={hobby.id} style={{ marginBottom: '8px', padding: '8px', background: '#f0f0f0' }}>
-              <strong>{hobby.name}</strong>
-              {hobby.description && <span> – {hobby.description}</span>}
-            </li>
+            <div
+              key={hobby.id}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '12px',
+                backgroundColor: '#1E293B',
+                borderRadius: '10px',
+              }}
+            >
+              <div>
+                <strong>{hobby.name}</strong>
+                {hobby.description && <span> – {hobby.description}</span>}
+              </div>
+              <div>
+                <button
+                  onClick={() => openUpdateModal(hobby)}
+                  style={{
+                    marginRight: '6px',
+                    padding: '4px 8px',
+                    backgroundColor: '#ffc107',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Edit
+                </button>
+                <button
+                  onClick={() => handleDelete(hobby.id)}
+                  style={{
+                    padding: '4px 8px',
+                    backgroundColor: '#dc3545',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Hapus
+                </button>
+              </div>
+            </div>
           ))}
-        </ul>
+        </div>
+      )}
+
+      {/* Modal */}
+      {isModalOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+          }}
+          onClick={() => setIsModalOpen(false)}
+        >
+          {/* Modal Content */}
+          <div
+            style={{
+              backgroundColor: 'white',
+              padding: '20px',
+              borderRadius: '8px',
+              width: '90%',
+              maxWidth: '500px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+            }}
+            onClick={(e) => e.stopPropagation()} // agar klik di modal gak nutup
+          >
+            <h2 style={{ margin: '0 0 16px 0' }}>
+              {modalMode === 'create' ? 'Tambah Hobby Baru' : 'Edit Hobby'}
+            </h2>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (modalMode === 'create') {
+                  handleStore();
+                } else {
+                  handleUpdate();
+                }
+              }}
+            >
+              <div style={{ marginBottom: '12px' }}>
+                <input
+                  type="text"
+                  placeholder="Nama hobby"
+                  value={currentHobby.name}
+                  onChange={(e) => setCurrentHobby({ ...currentHobby, name: e.target.value })}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    border: '1px solid #ccc',
+                    borderRadius: '4px',
+                  }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '16px' }}>
+                <input
+                  type="text"
+                  placeholder="Deskripsi (opsional)"
+                  value={currentHobby.description || ''}
+                  onChange={(e) => setCurrentHobby({ ...currentHobby, description: e.target.value })}
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    border: '1px solid #ccc',
+                    borderRadius: '4px',
+                  }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="submit"
+                  style={{
+                    flex: 1,
+                    padding: '8px',
+                    backgroundColor: '#28a745',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {modalMode === 'create' ? 'Simpan' : 'Perbarui'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  style={{
+                    flex: 1,
+                    padding: '8px',
+                    backgroundColor: '#6c757d',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Batal
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );
