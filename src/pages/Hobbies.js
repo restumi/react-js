@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import '../App.css';
+import logo from '../logo.svg';
 
 export default function Hobbies() {
   const [hobbies, setHobbies] = useState([]);
@@ -125,20 +126,23 @@ export default function Hobbies() {
   return (
     <div style={{ padding: '20px', fontFamily: 'sans-serif', backgroundColor: '#0F172A', minHeight: '100vh', color: 'white' }}>
       <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
-      <h1>List Hobbies</h1>
-      <button
-        onClick={openCreateModal}
-        style={{
-          padding: '10px 16px',
-          backgroundColor: '#007bff',
-          color: 'white',
-          border: 'none',
-          borderRadius: '4px',
-          cursor: 'pointer',
-        }}
-      >
-        ➕ Tambah Hobby
-      </button>
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          <img src={logo} className="App-logo" alt="logo" />
+          <h1>List Hobbies</h1>
+        </div>
+        <button
+          onClick={openCreateModal}
+          style={{
+            padding: '10px 16px',
+            backgroundColor: '#007bff',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          ➕ Tambah Hobby
+        </button>
       </div>
 
       {hobbies.length === 0 ? (
@@ -221,9 +225,9 @@ export default function Hobbies() {
               maxWidth: '500px',
               boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
             }}
-            onClick={(e) => e.stopPropagation()} // agar klik di modal gak nutup
+            onClick={(e) => e.stopPropagation()}
           >
-            <h2 style={{ margin: '0 0 16px 0' }}>
+            <h2 style={{ margin: '0 0 16px 0', color: '#0F172A' }}>
               {modalMode === 'create' ? 'Tambah Hobby Baru' : 'Edit Hobby'}
             </h2>
 
@@ -249,6 +253,7 @@ export default function Hobbies() {
                     padding: '8px',
                     border: '1px solid #ccc',
                     borderRadius: '4px',
+                    boxSizing: 'border-box',
                   }}
                 />
               </div>
@@ -264,6 +269,7 @@ export default function Hobbies() {
                     padding: '8px',
                     border: '1px solid #ccc',
                     borderRadius: '4px',
+                    boxSizing: 'border-box',
                   }}
                 />
               </div>
@@ -274,7 +280,7 @@ export default function Hobbies() {
                   style={{
                     flex: 1,
                     padding: '8px',
-                    backgroundColor: '#28a745',
+                    backgroundColor: '#007bff',
                     color: 'white',
                     border: 'none',
                     borderRadius: '4px',

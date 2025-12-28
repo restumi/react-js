@@ -7,8 +7,8 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/hobbies" element={<Hobbies />} />
+        <Route path="/home" element={<Home />} />
+        <Route path="/" element={<Hobbies />} />
       </Routes>
     </Router>
   );
