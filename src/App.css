@@ -45,3 +45,15 @@
 #loading {
   background-color: rgb(15, 23, 42);
 }
+
+.navLink{
+  background-color: #007bff;
+  font-weight: bold;
+  padding: 10px 15px;
+  border-radius: 5px;
+  
+}
+
+.navLink:hover {
+  background-color: #004997;
+}

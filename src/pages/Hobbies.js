@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import '../App.css';
 import logo from '../logo.svg';
+import Navbar from '../components/navbar';
 
 export default function Hobbies() {
   const [hobbies, setHobbies] = useState([]);
@@ -27,7 +28,6 @@ export default function Hobbies() {
     fetchHobbies();
   }, []);
 
-  // Simpan hobby baru
   const handleStore = async () => {
     try {
       setGlobalLoading(true);
@@ -47,7 +47,6 @@ export default function Hobbies() {
     }
   };
 
-  // Update hobby
   const handleUpdate = async () => {
     try {
       setGlobalLoading(true);
@@ -69,7 +68,6 @@ export default function Hobbies() {
     }
   };
 
-  // Hapus hobby
   const handleDelete = async (id) => {
     if (!window.confirm('Yakin hapus hobby ini?')) return;
 
@@ -125,7 +123,8 @@ export default function Hobbies() {
 
   return (
     <div style={{ padding: '20px', fontFamily: 'sans-serif', backgroundColor: '#0F172A', minHeight: '100vh', color: 'white' }}>
-      <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+      <Navbar />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center' }}>
           <img src={logo} className="App-logo" alt="logo" />
           <h1>List Hobbies</h1>
@@ -148,54 +147,99 @@ export default function Hobbies() {
       {hobbies.length === 0 ? (
         <p style={{ textAlign: 'center', color: '#666' }}>Belum ada hobby.</p>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          {hobbies.map((hobby) => (
-            <div
-              key={hobby.id}
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '12px',
-                backgroundColor: '#1E293B',
-                borderRadius: '10px',
-              }}
-            >
-              <div>
-                <strong>{hobby.name}</strong>
-                {hobby.description && <span> – {hobby.description}</span>}
-              </div>
-              <div>
-                <button
-                  onClick={() => openUpdateModal(hobby)}
-                  style={{
-                    marginRight: '6px',
-                    padding: '4px 8px',
-                    backgroundColor: '#ffc107',
-                    border: 'none',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                  }}
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => handleDelete(hobby.id)}
-                  style={{
-                    padding: '4px 8px',
-                    backgroundColor: '#dc3545',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                  }}
-                >
-                  Hapus
-                </button>
-              </div>
-            </div>
-          ))}
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: '#1e293b', borderRadius: '8px', overflow: 'hidden' }}>
+            <thead>
+              <th style={{ padding: '20px 12px', textAlign: 'left', borderBottom: '1px solid #334155' }}>Hobbies</th>
+              <th style={{ padding: '20px 12px', textAlign: 'left', borderBottom: '1px solid #334155' }}>Description</th>
+              <th style={{ padding: '20px 12px', textAlign: 'right', borderBottom: '1px solid #334155' }}>Aksi</th>
+            </thead>
+            <tbody>
+              {hobbies.map((hobby) => (
+                <tr key={hobby.id} style={{ borderBottom: '1px solid #334155' }}>
+                  <td style={{ padding: '12px' }}>{hobby.name}</td>
+                  <td style={{ padding: '12px' }}>{hobby.description || '-'}</td>
+                  <td style={{ padding: '12px', textAlign: 'right' }}>
+                    <button
+                      onClick={() => openUpdateModal(hobby)}
+                      style={{
+                        marginRight: '6px',
+                        padding: '4px 8px',
+                        backgroundColor: '#ffc107',
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(hobby.id)}
+                      style={{
+                        padding: '4px 8px',
+                        backgroundColor: '#dc3545',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Hapus
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+        // <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        //   {hobbies.map((hobby) => (
+        //     <div
+        //       key={hobby.id}
+        //       style={{
+        //         display: 'flex',
+        //         justifyContent: 'space-between',
+        //         alignItems: 'center',
+        //         padding: '12px',
+        //         backgroundColor: '#1E293B',
+        //         borderRadius: '10px',
+        //       }}
+        //     >
+        //       <div>
+        //         <strong>{hobby.name}</strong>
+        //         {hobby.description && <span> – {hobby.description}</span>}
+        //       </div>
+        //       <div>
+        //         <button
+        //           onClick={() => openUpdateModal(hobby)}
+        //           style={{
+        //             marginRight: '6px',
+        //             padding: '4px 8px',
+        //             backgroundColor: '#ffc107',
+        //             border: 'none',
+        //             borderRadius: '4px',
+        //             cursor: 'pointer',
+        //           }}
+        //         >
+        //           Edit
+        //         </button>
+        //         <button
+        //           onClick={() => handleDelete(hobby.id)}
+        //           style={{
+        //             padding: '4px 8px',
+        //             backgroundColor: '#dc3545',
+        //             color: 'white',
+        //             border: 'none',
+        //             borderRadius: '4px',
+        //             cursor: 'pointer',
+        //           }}
+        //         >
+        //           Hapus
+        //         </button>
+        //       </div>
+        //     </div>
+        //   ))}
+        // </div>
       )}
 
       {/* Modal */}
@@ -215,7 +259,6 @@ export default function Hobbies() {
           }}
           onClick={() => setIsModalOpen(false)}
         >
-          {/* Modal Content */}
           <div
             style={{
               backgroundColor: 'white',
